@@ -631,6 +631,7 @@ class Entity(GameSystem):
         if stat_name in self.STATS:
             # Modifier = (Ability Score - 10) / 2 (rounded down)
             return round((self.stats[stat_name] - 10) / 2)
+        return 0
 
     def get_weapon(self):
         return self.inventory.get_items()['equipment']['main_weapon']
