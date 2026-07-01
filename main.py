@@ -56,9 +56,9 @@ bot = discord.Bot(intents=intents)
     description="Blame a chatter",
     guild_ids=[discord_main_guild_id]
 )
-async def blame(ctx, name):
+async def blame(ctx, target_name: str):
     blame_percentage = random.randint(1, 100)
-    await ctx.respond(str(name) + " is " + str(blame_percentage) + "%" + " to be blamed!")
+    await ctx.respond(str(target_name) + " is " + str(blame_percentage) + "%" + " to be blamed!")
 
 # Cute Chatter
 # -------------------------------------
@@ -67,9 +67,9 @@ async def blame(ctx, name):
     description="Check how cute a chatter is!",
     guild_ids=[discord_main_guild_id]
 )
-async def blame(ctx, name):
+async def cute(ctx, target_name: str):
     cute_percentage = random.randint(1, 100)
-    await ctx.respond(str(name) + " is " + str(cute_percentage) + "%" + " cute today!")
+    await ctx.respond(str(target_name) + " is " + str(cute_percentage) + "%" + " cute today!")
 
 # Sus Chatter
 # -------------------------------------
@@ -78,9 +78,9 @@ async def blame(ctx, name):
     description="Check how sus a chatter is!",
     guild_ids=[discord_main_guild_id]
 )
-async def blame(ctx, name):
+async def sus(ctx, target_name: str):
     sus_percentage = random.randint(1, 100)
-    await ctx.respond(str(name) + " is " + str(sus_percentage) + "%" + " sus today!")
+    await ctx.respond(str(target_name) + " is " + str(sus_percentage) + "%" + " sus today!")
 
 
 
