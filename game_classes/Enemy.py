@@ -196,7 +196,7 @@ class Enemy(Entity):
         result = self.db_cursor.fetchall()
 
         if result != []:
-            self.inventory.add_item_by_name(str(result[0]['name']))
+            self.add_item(str(result[0]['name']))
 
         self.inventory.add_exp(exp)
         self.inventory.add_gold(gold)

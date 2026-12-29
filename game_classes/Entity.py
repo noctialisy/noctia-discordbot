@@ -770,8 +770,27 @@ class Entity(GameSystem):
         self.inventory.add_gold(value)
         self.save()
 
-    def add_item(self, item=""):
-        self.inventory.add_item_by_name(item_name)
+    def add_item(self, item_name: str = ""):
+        query = f"SELECT DISTINCT * FROM Items WHERE name = {item_name}"
+        self.db_cursor.execute(query)
+        result = self.db_cursor.fetchall()
+
+        if result != []:
+            for res in result:
+                item = {
+                    "id": res['id'],
+                    "name": res['name'],
+                    "item_type": res['item_type'],
+                    "description": res['description'],
+                    "item_price": res['item_price'],
+                    "attack_type": res['attack_type'],
+                    "dice_roll": res['dice_roll'],
+                    "base_drop_rate": res['base_drop_rate'],
+                    "map_drop_rate": res['map_drop_rate'],
+                    "effects": res['effects']
+                }
+
+        self.inventory.add_item(item_name)
         self.save()
 
     def set_value(self, key, value):

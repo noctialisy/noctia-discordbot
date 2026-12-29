@@ -46,30 +46,10 @@ class Inventory:
     def add_exp(self, value: int):
         self.items["exp"] += value
 
-    def add_item_by_name(self, item_name: str = "", quantity: int = 1):
-        query = f"SELECT DISTINCT * FROM Items WHERE name = {item_name}"
-        self.db_cursor.execute(query)
-        result = self.db_cursor.fetchall()
-
-        if result != []:
-            for res in result:
-                item = {
-                    "id": res['id'],
-                    "name": res['name'],
-                    "item_type": res['item_type'],
-                    "description": res['description'],
-                    "item_price": res['item_price'],
-                    "attack_type": res['attack_type'],
-                    "dice_roll": res['dice_roll'],
-                    "base_drop_rate": res['base_drop_rate'],
-                    "map_drop_rate": res['map_drop_rate'],
-                    "effects": res['effects']
-                }
-
-                if quantity != 0:
-                    # Improve quantity handling
-                    self.items["pouch"].append(item)
-
+    def add_item(self, item=None, quantity: int = 1):
+        if isinstance(item, dict):
+            self.items["pouch"].append(item)
+            
         else:
             return False
     
