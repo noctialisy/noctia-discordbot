@@ -96,7 +96,7 @@ class Enemy(Entity):
             self.tag = "Epic Legendary"
 
         self.description = f"{race} {role} [{self.tag}]"
-
+        self.assign_battle_value(level, rolled_stats_sum)
         self.assign_stat_order()
         self.calc_stats()
 
@@ -108,7 +108,7 @@ class Enemy(Entity):
 
                 while cur_level < level:
                     self.check_level_up(force=True)
-                    cur_level += 1
+                    cur_level += 1      
 
         return self
     
@@ -173,6 +173,34 @@ class Enemy(Entity):
         ability_name = ability['name']
 
         return ability_name
+    
+    def assign_battle_value(self, level, total_stats):
+        gold = 100 * level
+        exp = 150 * level
+
+        # Extract random loot item
+        query = "SELECT MAX(id) as max_id FROM Items"
+        self.db_cursor.execute(query)
+        result = self.db_cursor.fetchall()
+        
+        max_item_id = 1
+
+        if result[0]['max_id'] is not None:
+            max_item_id = int(result[0]['max_id'])
+
+        # Adjust this for max random (can't currently because of code limits)
+        random_index = random.randint(8, 13)
+
+        query = f"SELECT DISTINCT item_name FROM Items WHERE id = {random_index}"
+        self.db_cursor.execute(query)
+        result = self.db_cursor.fetchall()
+
+        if result != []:
+            self.inventory.add_item_by_name(str(result[0]['item_name']))
+
+        self.inventory.add_exp(exp)
+        self.inventory.add_gold(gold)
+    
     
     def test(self):
         pass

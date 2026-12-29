@@ -762,8 +762,20 @@ class Entity(GameSystem):
         
         return True
 
+    def set_exp(self, value: int):
+        self.inventory.add_exp(value)
+        self.save()
+
+    def set_gold(self, value: int):
+        self.inventory.add_gold(value)
+        self.save()
+
+    def add_item(self, item=""):
+        self.inventory.add_item_by_name(item_name)
+        self.save()
+
     def set_value(self, key, value):
-        if key == "inventory":
+        if "inventory" in key:
             new_inventory = Inventory()
             new_inventory.port(value)
             self.inventory = new_inventory
