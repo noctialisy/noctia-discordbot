@@ -115,7 +115,7 @@ class Role(GameSystem):
         else:
             # Perform Attack
             # # Attack check [] || [result, [dmg]]
-            calc_results = self.calculate_dmg(entity, trg_entities, ability_class, ability_roll)
+            calc_results = self.calculate_dmg(entity, trg_entities, ability_class, ability_roll, ability_type)
 
         for result in calc_results:
             # Replace target names
@@ -138,7 +138,7 @@ class Role(GameSystem):
         return action_results
 
     # Handle dmg
-    def calculate_dmg(self, entity, entity_targets=[], ability_class="melee", ability_roll=""):
+    def calculate_dmg(self, entity, entity_targets=[], ability_class="melee", ability_roll="", ability_type=""):
         action_results = []
         roll_explains = ''
         enemy_action_result = ""
@@ -157,10 +157,14 @@ class Role(GameSystem):
                 entity_modifier = entity.get_modifier('dexterity')
 
             elif ability_class == 'spellcasting':
-                entity_modifier = entity.get_modifier(entity.get_role().get_main_stat())
+                if ability_type in entity.get_stats().keys():
+                    entity_modifier = entity.get_modifier(entity.get_stats()[ability_type])
+
+                else:
+                    entity_modifier = entity.get_modifier(entity.get_role().get_main_stat())
 
             else:
-                entity_modifier = entity.get_modifier(entity.get_role().get_main_stat())
+                entity_modifier = entity.get_modifier(entity.get_role().get_main_stat())  
 
             # Calculate dmg for all targets
             for target in entity_targets:
@@ -194,7 +198,7 @@ class Role(GameSystem):
                         roll_explains = roll_explains + "\n" + "-# " + entity.name + " Rolls damage for: " + str(dmg) + "! " + str(weap_dmg_result) + " Weapon + " + str(entity_modifier) + " Modifier"
 
                     else:
-                        # Skill
+                        # Skill (Spellcasting)
                         ability_roll = ability_roll.split(',')
                         skill_dmg_result = 0
 
