@@ -1033,7 +1033,7 @@ async def rp_equip(ctx, equip_slot: str, item_inventory_index: int):
     guild_ids=[discord_main_guild_id]
 )
 @option("equip_slot", description="Name of the slot you want to unequip, ex: (weapon)")
-async def rp_unequip(ctx, slot_name: str):
+async def rp_unequip(ctx, equip_slot: str):
     user_id = '@' + str(ctx.author.id)
     character = Character()
     character = character.load(user_id)
