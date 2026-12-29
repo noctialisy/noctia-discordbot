@@ -191,12 +191,12 @@ class Enemy(Entity):
         # Adjust this for max random (can't currently because of code limits)
         random_index = random.randint(8, 13)
 
-        query = f"SELECT DISTINCT item_name FROM Items WHERE id = {random_index}"
+        query = f"SELECT DISTINCT name FROM Items WHERE id = {random_index}"
         self.db_cursor.execute(query)
         result = self.db_cursor.fetchall()
 
         if result != []:
-            self.inventory.add_item_by_name(str(result[0]['item_name']))
+            self.inventory.add_item_by_name(str(result[0]['name']))
 
         self.inventory.add_exp(exp)
         self.inventory.add_gold(gold)
