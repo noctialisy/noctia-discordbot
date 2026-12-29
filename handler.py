@@ -45,7 +45,7 @@ def main():
 
                         manifest = {
                             "apiVersion": "v1",
-                            "kind": "configMap",
+                            "kind": "ConfigMap",
                             "metadata": {"name": "main-settings"},
                             "data": {"settings.json": string_settings}
                         }

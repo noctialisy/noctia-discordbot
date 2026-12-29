@@ -18,7 +18,7 @@ spec:
         app: noctia-discordbot
     spec:
       volumes:
-      - name: config
+      - name: main-settings
         configMap:
           name: main-settings
       containers:
@@ -26,7 +26,7 @@ spec:
         image: "${k8s.container.image}"
         imagePullPolicy: IfNotPresent
         volumeMounts:
-        - name: config
+        - name: main-settings
           mountPath: /usr/src/app/settings.json
           subPath: settings.json
         resources:
