@@ -544,6 +544,7 @@ class Entity(GameSystem):
                 return e
 
             equip = self.inventory.items['pouch'].pop(equip_index)
+            equip_name = equip['name']
 
             # Restructure equip as don't need all the fields when equipped
             equip = {
@@ -560,9 +561,13 @@ class Entity(GameSystem):
             self.calc_stats()
             self.save(self.entity_id)
 
+            return f"You equipped {equip_name}!"
+
         else:
             return "Inventory slot doesn't exist!"
 
+
+    # Unequip an item (send to inventory by default)
     def remove_equip(self, equip_type, delete = False):
         equipment = self.inventory.items['equipment']
         pouch = self.inventory.items['pouch']

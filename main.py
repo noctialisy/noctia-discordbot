@@ -927,7 +927,7 @@ async def rp_action(ctx, ability_name: str, target=None, hide_rolls = False):
                 return
             
             else:
-                encounter =True
+                encounter = True
 
         # Check if it is in an encoutner
         if character.get_encounter_id() != 0:
@@ -996,6 +996,57 @@ async def rp_action(ctx, ability_name: str, target=None, hide_rolls = False):
 
     else:
         await ctx.response.send_message(Character().NO_RP_CHARACTER_ERROR, ephemeral=True)
+
+
+
+# Equip inventory items
+# -------------------------------------
+@bot.slash_command(
+    name="rp_equip",
+    description="Equip an item from your inventory",
+    guild_ids=[discord_main_guild_id]
+)
+@option("equip_slot", description="Name of the slot you want to equip, ex: (weapon)")
+@option("item_inventory_index", description="The index of the item you want to equip")
+async def rp_equip(ctx, equip_slot: str, item_inventory_index: int):
+    user_id = '@' + str(ctx.author.id)
+    character = Character()
+    character = character.load(user_id)
+
+    # Character exists or no (Can't do action if not exist)
+    if character != Character().NO_CHARACTER_FOUND_ERROR:
+        result = character.equip_item(equip_slot, item_inventory_index)
+
+    if "You equipped" not in result:
+        await ctx.response.send_message("Item was not equipped...", ephemeral=True)
+
+    else:
+        await ctx.response.send_message(result, ephemeral=True)
+
+
+
+# Unequip inventory items
+# -------------------------------------
+@bot.slash_command(
+    name="rp_unequip",
+    description="unequip an item and store it in the inventory",
+    guild_ids=[discord_main_guild_id]
+)
+@option("equip_slot", description="Name of the slot you want to unequip, ex: (weapon)")
+async def rp_unequip(ctx, slot_name: str):
+    user_id = '@' + str(ctx.author.id)
+    character = Character()
+    character = character.load(user_id)
+
+    # Character exists or no (Can't do action if not exist)
+    if character != Character().NO_CHARACTER_FOUND_ERROR:
+        result = character.remove_equip(equip_slot)
+
+    if result is not True:
+        await ctx.response.send_message("Item was not unequipped...", ephemeral=True)
+
+    else:
+        await ctx.response.send_message(f"{slot_name} unequipped", ephemeral=True)
 
 
 
