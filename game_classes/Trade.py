@@ -39,7 +39,7 @@ class Trade(GameSystem):
     # Add gold to trade
     def add_gold(self, user_id, amount):
         # Verify user is part of this trade
-        if user_id != self.initiator_id and str(user_id) != ("@"+str(self.target_id)):
+        if user_id != self.initiator_id and str(user_id) != str(self.target_id).replace("@", ""):
             return "You're not part of this trade"
 
         # Load character to verify gold
@@ -68,7 +68,7 @@ class Trade(GameSystem):
 
     # Add item to trade (pouch item)
     def add_item(self, user_id, item_index):
-        if user_id != self.initiator_id and str(user_id) != ("@"+str(self.target_id)):
+        if user_id != self.initiator_id and str(user_id) != str(self.target_id).replace("@", ""):
             return "You're not part of this trade"
 
         character = Entity()
@@ -98,7 +98,7 @@ class Trade(GameSystem):
 
     # Remove item from trade
     def remove_item(self, user_id, item_index):
-        if user_id != self.initiator_id and str(user_id) != ("@"+str(self.target_id)):
+        if user_id != self.initiator_id and str(user_id) != str(self.target_id).replace("@", ""):
             return "You're not part of this trade"
 
         character = Entity()
@@ -124,7 +124,7 @@ class Trade(GameSystem):
 
     # Accept trade
     def accept(self, user_id):
-        if user_id != self.initiator_id and str(user_id) != ("@"+str(self.target_id)):
+        if user_id != self.initiator_id and str(user_id) != str(self.target_id).replace("@", ""):
             return "You're not part of this trade"
 
         if user_id == self.initiator_id:
@@ -142,7 +142,7 @@ class Trade(GameSystem):
 
     # Cancel trade
     def cancel(self, user_id):
-        if user_id != self.initiator_id and str(user_id) != ("@"+str(self.target_id)):
+        if user_id != self.initiator_id and str(user_id) != str(self.target_id).replace("@", ""):
             return "You're not part of this trade"
 
         # Return items to both players
