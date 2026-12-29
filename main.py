@@ -1015,7 +1015,7 @@ async def rp_equip(ctx, equip_slot: str, item_inventory_index: int):
 
     # Character exists or no (Can't do action if not exist)
     if character != Character().NO_CHARACTER_FOUND_ERROR:
-        result = character.equip_item(equip_slot, item_inventory_index)
+        result = character.equip_item(equip_slot.lower(), item_inventory_index)
 
     if "You equipped" not in result:
         await ctx.response.send_message("Item was not equipped...", ephemeral=True)
@@ -1040,13 +1040,13 @@ async def rp_unequip(ctx, equip_slot: str):
 
     # Character exists or no (Can't do action if not exist)
     if character != Character().NO_CHARACTER_FOUND_ERROR:
-        result = character.remove_equip(equip_slot)
+        result = character.remove_equip(equip_slot.lower())
 
     if result is not True:
         await ctx.response.send_message("Item was not unequipped...", ephemeral=True)
 
     else:
-        await ctx.response.send_message(f"{slot_name} unequipped", ephemeral=True)
+        await ctx.response.send_message(f"{equip_slot} unequipped", ephemeral=True)
 
 
 
