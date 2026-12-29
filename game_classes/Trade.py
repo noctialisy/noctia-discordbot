@@ -124,7 +124,7 @@ class Trade(GameSystem):
 
     # Accept trade
     def accept(self, user_id):
-        if user_id != self.initiator_id and str(user_id) != ("@"+str(self.target_id))::
+        if user_id != self.initiator_id and str(user_id) != ("@"+str(self.target_id)):
             return "You're not part of this trade"
 
         if user_id == self.initiator_id:
@@ -142,7 +142,7 @@ class Trade(GameSystem):
 
     # Cancel trade
     def cancel(self, user_id):
-        if user_id != self.initiator_id and str(user_id) != ("@"+str(self.target_id))::
+        if user_id != self.initiator_id and str(user_id) != ("@"+str(self.target_id)):
             return "You're not part of this trade"
 
         # Return items to both players
