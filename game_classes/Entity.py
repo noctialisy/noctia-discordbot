@@ -771,7 +771,7 @@ class Entity(GameSystem):
         self.save()
 
     def add_item(self, item_name: str = ""):
-        query = f"SELECT DISTINCT * FROM Items WHERE name = {item_name}"
+        query = f"SELECT DISTINCT * FROM Items WHERE name = '{item_name}'"
         self.db_cursor.execute(query)
         result = self.db_cursor.fetchall()
 
