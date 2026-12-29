@@ -110,6 +110,7 @@ class Enemy(Entity):
                     self.check_level_up(force=True)
                     cur_level += 1      
 
+
         return self
     
     # Pick a 2 stat preference based on Job
@@ -175,8 +176,11 @@ class Enemy(Entity):
         return ability_name
     
     def assign_battle_value(self, level, total_stats):
-        gold = 100 * level
-        exp = 150 * level
+        if level is None:
+            level = 1
+        
+        gold = 100 * int(level)
+        exp = 150 * int(level)
 
         # Extract random loot item
         query = "SELECT MAX(id) as max_id FROM Items"
