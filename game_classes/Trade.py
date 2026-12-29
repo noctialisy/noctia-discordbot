@@ -214,7 +214,7 @@ class Trade(GameSystem):
 
     # Load trade by user (active trade they're in)
     def load_by_user(self, user_id):
-        query = f"SELECT * FROM Trades WHERE (initiator_id = '{user_id}' OR target_id = '{user_id}') AND status = 'pending' ORDER BY created_at DESC LIMIT 1"
+        query = f"SELECT * FROM Trades WHERE (initiator_id = '{user_id}' OR target_id LIKE '%{user_id}') AND status = 'pending' ORDER BY created_at DESC LIMIT 1"
         self.db_cursor.execute(query)
         result = self.db_cursor.fetchall()
 
