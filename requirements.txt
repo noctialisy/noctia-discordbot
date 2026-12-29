@@ -1,4 +1,6 @@
-py-cord==2.7.0
-Requests==2.32.5
-mariadb==1.1.14
+py-cord>=2.7.0
+Requests>=2.32.5
+mariadb>=1.1.14
 faker
+pyyaml
+asyncio

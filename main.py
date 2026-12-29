@@ -2,7 +2,7 @@
 # -------------------------------------
 import os, json, random, discord
 from discord.commands import option
-
+from typing import List, Optional
 
 # Game imports
 # -------------------------------------
@@ -10,32 +10,42 @@ from game_classes.Enemy import Enemy
 from game_classes.Character import Character
 from game_classes.Encounter import Encounter
 from game_classes.Dice import Dice
+from game_classes.Trade import Trade
 
 # Main variables and bot intents
 # -------------------------------------
+token = ""
+settings = ""
 discord_test_guild_id = 0
 discord_main_guild_id = 0
-token = ""
 intents = discord.Intents.all()
-
 
 # Check settings file exists
 if os.path.exists('./settings.json'):
     # Settings file overwrite env
     with open('./settings.json', 'r', encoding='utf-8') as settings_file:
-        
         settings = json.load(settings_file) # Load settings file, if this fails the bot won't start
         discord_test_guild_id = settings["discord.test.guild.id"]
         discord_main_guild_id = settings["discord.main.guild.id"]
         token = settings["discord.bot.token"]
-        bot = discord.Bot(intents=intents)
 
 else:
     discord_test_guild_id = int(os.getenv("DISCORD_TEST_GUILD", 0))
     discord_main_guild_id = int(os.getenv("DISCORD_MAIN_GUILD", 0))
     token = os.getenv("DISCORD_BOT_TOKEN", "")
 
+
 bot = discord.Bot(intents=intents)
+
+@bot.event
+async def on_ready():
+    print('------------------------------------')
+    print(f'✅ Bot is active! Logged in as {bot.user.name}')
+    # If you are using slash commands, you sync them here
+    # await bot.tree.sync()
+    print('------------------------------------')
+
+
 
 # Main bot code
 # -------------------------------------
@@ -43,6 +53,261 @@ bot = discord.Bot(intents=intents)
 # General
 # =========================================================
 
+# Listen for user role and map to another role
+# -------------------------------------
+@bot.event
+async def on_member_update(before: discord.Member, after: discord.Member):
+    # Exit early if the member's roles didn't change
+    if before.roles == after.roles:
+        return
+
+    if settings == "":
+        return
+
+    try:
+        # Get the role mappings
+        role_mappings_real = list(settings["discord.role.mappings"].keys())
+        role_mappings_virtual = list(settings["discord.role.mappings"].values())
+
+        # Find newly added roles by comparing 'after' against 'before'
+        added_roles = set(after.roles) - set(before.roles)
+
+        # Find newly added roles by comparing 'after' against 'before'
+        removed_roles = set(before.roles) - set(after.roles)
+
+        # Process added roles
+        for role in added_roles:
+            if role.id in role_mappings_real:
+                bonus_role = after.guild.get_role(int(role_mappings_virtual[role.id]))
+                after.add_roles(bonus_role)
+
+        # Process removed roles
+        for role in remove_roles
+            if role.id in role_mappings_real:
+                bonus_role = after.guild.get_role(int(role_mappings_virtual[role.id]))
+                after.remove_roles(bonus_role)
+
+    except Exception as e:
+        print(f"There was an error during the processing of new user roles: {e}")
+
+
+
+# Sync a role to another role
+# -------------------------------------
+@bot.slash_command(
+    name="sync_roles",
+    description="Sync Server roles",
+    guild_ids=[discord_main_guild_id]
+)
+async def sync_roles(ctx, source_role: discord.Role, target_role: discord.Role):
+    """
+    Scans all members of the guild. If a member has the source_role, 
+    it assigns them the target_role.
+
+    Args:
+        guild: The discord.Guild object (the server).
+        source_role: The role to check for (e.g., "Patreon Tier 1").
+        target_role: The role to assign (e.g., "Custom Patreon Member").
+    """
+
+    author = ctx.author
+    user_id = ctx.author.id
+    main_role = discord.utils.find(lambda r: r.name == 'Goddess - (Queen) 👑', ctx.guild.roles)
+    
+    if main_role not in author.roles:
+        await ctx.response.send_message("You lack the rights for this command", ephemeral=False)
+        return
+    
+    print(f"--- Role Sync Started ---")
+    print(f"Source Role: {source_role.name} (ID: {source_role.id})")
+    print(f"Target Role: {target_role.name} (ID: {target_role.id})")
+
+    assigned_count = 0
+    errors = []
+    
+    # Fetch all members in the guild. Using fetch_members ensures we get all roles.
+    # Note: If your bot has cached members, you might need to ensure you reload them.
+    members = ctx.guild.members
+
+    # Iterate over the member list
+    for member in members:
+        # Check if the member has the source role
+        if source_role in member.roles:
+            
+            try:
+                # Check if the member already has the target role to avoid unnecessary updates
+                if target_role not in member.roles:
+                    
+                    # Add the target role
+                    await member.add_roles(target_role)
+                    print(f"SUCCESS: Assigned {target_role.name} to {member.display_name}")
+                    assigned_count += 1
+                else:
+                    # Already has it, no need to assign again
+                    pass
+                    
+            except discord.Forbidden:
+                # This happens if the bot's role is lower than the roles it is trying to manage.
+                error_msg = f"Permission Denied: Cannot assign {target_role.name} to {member.display_name}. Check bot hierarchy."
+                print(f"ERROR: {error_msg}")
+                errors.append(f"{member.name} - {error_msg}")
+            except Exception as e:
+                error_msg = f"Unexpected error: {e}"
+                print(f"ERROR: {member.display_name} encountered an unexpected error.")
+                errors.append(f"{member.name} - {error_msg}")
+
+    print("\n--- Role Sync Complete ---")
+    print(f"Total members successfully assigned the role: {assigned_count}")
+    if errors:
+        print(f"Total failures: {len(errors)}. Review errors list.")
+        # You can save the errors to a file or log them
+
+    await ctx.response.send_message(f"Porting done.", ephemeral=True)
+    return assigned_count, errors
+
+
+
+# Jail Chatter in the tower
+# -------------------------------------
+@bot.slash_command(
+    name="jail",
+    description="Put chatter in the tower.",
+    guild_ids=[discord_main_guild_id]
+)
+async def jail(ctx, member: discord.Member):
+    """ Add the Denied role to the user and remove main sub roles. """
+
+    author = ctx.author
+    user_id = ctx.author.id
+    main_role = discord.utils.find(lambda r: r.name == 'Goddess - (Queen) 👑', ctx.guild.roles)
+    
+    if main_role not in author.roles:
+        await ctx.response.send_message("You lack the rights for this command", ephemeral=False)
+        return
+    
+    guild = ctx.guild
+    
+    # --- 1. Fetch Roles ---
+    try:
+        if settings == "":
+            await ctx.response.send_message("No setting init. Refusing to run.", ephemeral=False)
+            return
+
+        user_roles = member.roles
+        role_mappings = list(settings["discord.role.mappings"].values())
+        role_to_add = guild.get_role(settings["discord.role.denied.id"])
+        roles_to_remove = [guild.get_role(role_id) for role_id in role_mappings]
+        
+        # Filter out any None results in case an ID was invalid
+
+        if not user_roles:
+            await ctx.response.send_message("Error: Can't fetch user roles.", ephemeral=True)
+            return
+        
+        if not role_to_add:
+            await ctx.response.send_message("Error: The role to add was not found in the server.", ephemeral=True)
+            return
+        
+        if not roles_to_remove:
+            await ctx.response.send_message("Error: No roles to remove were found using the provided IDs.", ephemeral=True)
+            return
+
+        # --- 2. Add Role ---
+        try:
+            await member.add_roles(role_to_add)
+            await ctx.response.send_message(f"Success: Added the role **{role_to_add.name}** to {member.mention}.", ephemeral=True)
+
+        except discord.Forbidden:
+            await ctx.response.send_message("Failure: I do not have permission to assign that role.", ephemeral=True)
+
+        # --- 3. Remove Roles ---
+        try:
+            # Check if the member already has any of the roles we want to remove to avoid unnecessary API calls
+            roles_member_has = member.roles
+            roles_to_remove_present = [r for r in roles_to_remove if r in roles_member_has]
+
+            if roles_to_remove_present:
+                await member.remove_roles(*roles_to_remove_present)
+                await ctx.followup.send(f"Success: Removed the roles: {', '.join([r.name for r in roles_to_remove_present])} from {member.mention}.", ephemeral=True)
+            else:
+                await ctx.followup.send(f"Info: {member.mention} did not have any of the specified roles to remove.", ephemeral=True)
+        except discord.Forbidden:
+            await ctx.followup.send("Failure: I do not have permission to remove those roles.", ephemeral=True)
+        except discord.errors.NoForbidden:
+            await ctx.followup.send(f"Info: {member.mention} did not have the roles specified for removal.", ephemeral=True)
+
+
+    except Exception as e:
+        # Catch any other unforeseen errors during the process
+        await ctx.response.send_message(f"An unexpected error occurred: {e}", ephemeral=True)
+
+
+
+# UnJail Chatter from the tower
+# -------------------------------------
+@bot.slash_command(
+    name="unjail",
+    description="Bring back a chatter from the tower.",
+    guild_ids=[discord_main_guild_id]
+)
+async def unjail(ctx, member: discord.Member):
+    """ Remove the Denied role from the user and add main sub roles. """
+
+    author = ctx.author
+    user_id = ctx.author.id
+    main_role = discord.utils.find(lambda r: r.name == 'Goddess - (Queen) 👑', ctx.guild.roles)
+    
+    if main_role not in author.roles:
+        await ctx.response.send_message("You lack the rights for this command", ephemeral=False)
+        return
+    
+    guild = ctx.guild
+    
+    # --- 1. Fetch Roles ---
+    try:
+        if settings == "":
+            await ctx.response.send_message("No setting init. Refusing to run.", ephemeral=False)
+            return
+
+        user_roles = [r.id for r in member.roles]
+        role_mappings = list(settings["discord.role.mappings"].keys())
+        role_to_remove = guild.get_role(settings["discord.role.denied.id"])
+
+        if not user_roles:
+            await ctx.response.send_message("Error: Can't fetch user roles.", ephemeral=True)
+            return
+        
+        if not role_to_remove:
+            await ctx.response.send_message("Error: The role to remove was not found in the server.", ephemeral=True)
+            return
+
+        # --- 2. Remove Denied Role ---
+        try:
+            await member.remove_roles(role_to_remove)
+            await ctx.response.send_message(f"Success: Removed the role **{role_to_remove.name}** from {member.mention}.", ephemeral=True)
+
+        except discord.Forbidden:
+            await ctx.response.send_message("Failure: I do not have permission to assign that role.", ephemeral=True)
+
+        # --- 3. Add Sub Roles ---
+        try:
+            # Check if the member already has any of the roles we want to remove to avoid unnecessary API calls
+            for role in role_mappings:
+                if int(role) in user_roles:
+                    await member.add_roles(guild.get_role(int(settings["discord.role.mappings"][role])))
+
+            await ctx.followup.send("Roles added back.", ephemeral=True)
+
+        except discord.Forbidden:
+            await ctx.followup.send("Failure: I do not have permission to remove those roles.", ephemeral=True)
+
+        except discord.errors.NoForbidden:
+            await ctx.followup.send(f"Info: {member.mention} did not have the roles specified for removal.")
+
+
+    except Exception as e:
+        # Catch any other unforeseen errors during the process
+        await ctx.followup.send(f"An unexpected error occurred: {e}", ephemeral=True)
 
 
 # =========================================================
@@ -93,7 +358,6 @@ CHARACTER_RACES = base_character.RACES
 CHARACTER_GENDERS = base_character.GENDERS
 CHARACTER_STATS = base_character.STATS
 CHARACTER_ROLES = base_character.ROLES
-
 
 
 # Autocomplete character races
@@ -688,7 +952,7 @@ async def rp_action(ctx, ability_name: str, target=None, hide_rolls = False):
             await ctx.response.send_message(f"{character.name} {character_ability_res}", ephemeral=False)
 
         else:
-            action_result = f"*{character_ability_res[0][1]["cast"]}!*\n"
+            action_result = f"*{character_ability_res[0][1]['cast']}!*\n"
 
             # For each target in the skill result
             for ability_result in character_ability_res:
@@ -794,6 +1058,7 @@ async def rp_enemy_spawn(ctx, level = None, name = None, race = None, gender = N
     await ctx.response.send_message("Here's your new generated enemy!\nUse the enemy_id when using action to target this enemy.", embed=embed, ephemeral=False)
 
 
+
 # Start a battle
 # -------------------------------------
 @bot.slash_command(
@@ -825,6 +1090,7 @@ async def rp_battle_start(ctx, party_list: str, enemy_list: str):
 
     await ctx.response.send_message("Battle started between " + str(encounter.enemy_party) + " and " + str(encounter.friendly_party), ephemeral=False)
     return
+
 
 
 # Roll a dice (DnD style)
@@ -863,6 +1129,206 @@ async def roll_dice(ctx, dice_type, quantity):
         response = "The result of your " + quantity + dice_type + " roll is: " + str_result + "!"
 
     await ctx.respond(response)
+
+
+
+# Initiate a trade with another player
+# -------------------------------------
+@bot.slash_command(
+    name="trade_initiate",
+    description="Initiate a trade with another player",
+    guild_ids=[discord_main_guild_id]
+)
+@option("target", description="The target player to trade with")
+async def trade_initiate(ctx, target=None):
+    user_id = str(ctx.author.id)
+
+    # Check if user has a character
+    character = Character()
+    character = character.load(user_id)
+
+    if type(character) is str:
+        await ctx.response.send_message(character.NO_RP_CHARACTER_ERROR, ephemeral=True)
+        return
+
+    if target is None or target == 'None':
+        await ctx.response.send_message("You must specify a target player!", ephemeral=True)
+        return
+
+    # Parse target ID
+    target = str(target)
+    if '<' in target:
+        target = target.replace('<', '').replace('>', '')
+
+    target_char = Character()
+    target_char = target_char.load(target)
+
+    if type(target_char) is str:
+        await ctx.response.send_message("Target player doesn't have a character!", ephemeral=True)
+        return
+
+    # Check if either player already in a trade
+    trade = Trade()
+    existing = trade.load_by_user(user_id)
+
+    if type(existing) is not str:
+        await ctx.response.send_message("You're already in a trade! Complete or cancel it first.", ephemeral=True)
+        return
+
+    existing = trade.load_by_user(target)
+    if type(existing) is not str:
+        await ctx.response.send_message("That player is already in a trade!", ephemeral=True)
+        return
+
+    # Create new trade
+    trade = Trade()
+    trade.create(user_id, target)
+
+    await ctx.response.send_message(f"Trade initiated with {target_char.name}! Use `/trade_add_gold` and `/trade_add_item` to add items.", ephemeral=True)
+
+
+
+# Add gold to your current trade
+# -------------------------------------
+@bot.slash_command(
+    name="trade_add_gold",
+    description="Add gold to your current trade",
+    guild_ids=[discord_main_guild_id]
+)
+@option("amount", description="Amount of gold to add")
+async def trade_add_gold(ctx, amount: int):
+    user_id = str(ctx.author.id)
+
+    trade = Trade()
+    trade = trade.load_by_user(user_id)
+
+    if type(trade) is str:
+        await ctx.response.send_message("You're not in a trade!", ephemeral=True)
+        return
+
+    result = trade.add_gold(user_id, amount)
+
+    if result is True:
+        await ctx.response.send_message(f"Added {amount} gold to the trade!", ephemeral=True)
+    else:
+        await ctx.response.send_message(result, ephemeral=True)
+
+
+
+# Add item to your current trade
+# -------------------------------------
+@bot.slash_command(
+    name="trade_add_item",
+    description="Add an item from your pouch to the trade",
+    guild_ids=[discord_main_guild_id]
+)
+@option("item_index", description="Index of item in your pouch (see check_inventory)")
+async def trade_add_item(ctx, item_index: int):
+    user_id = str(ctx.author.id)
+
+    trade = Trade()
+    trade = trade.load_by_user(user_id)
+
+    if type(trade) is str:
+        await ctx.response.send_message("You're not in a trade!", ephemeral=True)
+        return
+
+    result = trade.add_item(user_id, item_index)
+
+    if result is True:
+        await ctx.response.send_message("Item added to trade!", ephemeral=True)
+    else:
+        await ctx.response.send_message(result, ephemeral=True)
+
+
+
+# View current trade status
+# -------------------------------------
+@bot.slash_command(
+    name="trade_view",
+    description="View your current trade",
+    guild_ids=[discord_main_guild_id]
+)
+async def trade_view(ctx):
+    user_id = str(ctx.author.id)
+
+    trade = Trade()
+    trade = trade.load_by_user(user_id)
+
+    if type(trade) is str:
+        await ctx.response.send_message("You're not in a trade!", ephemeral=True)
+        return
+
+    initiator = Character()
+    initiator = initiator.load(trade.initiator_id)
+
+    target = Character()
+    target = target.load(trade.target_id)
+
+    embed = discord.Embed(
+        title="Trade Status",
+        description=f"Trade between {initiator.name} and {target.name}",
+        color=discord.Color.blurple()
+    )
+
+    initiator_items = "\n".join([f"- {item['name']}" for item in trade.initiator_items]) or "None"
+    target_items = "\n".join([f"- {item['name']}" for item in trade.target_items]) or "None"
+
+    embed.add_field(name=f"{initiator.name} (Gold: {trade.initiator_gold})", value=initiator_items, inline=True)
+    embed.add_field(name=f"{target.name} (Gold: {trade.target_gold})", value=target_items, inline=True)
+    embed.add_field(name="Your Status", value="Accepted" if (user_id == trade.initiator_id and trade.initiator_accepted) or (user_id == trade.target_id and trade.target_accepted) else "Pending", inline=False)
+
+    await ctx.response.send_message(embed=embed, ephemeral=True)
+
+
+
+# Accept trade
+# -------------------------------------
+@bot.slash_command(
+    name="trade_accept",
+    description="Accept the current trade",
+    guild_ids=[discord_main_guild_id]
+)
+async def trade_accept(ctx):
+    user_id = str(ctx.author.id)
+
+    trade = Trade()
+    trade = trade.load_by_user(user_id)
+
+    if type(trade) is str:
+        await ctx.response.send_message("You're not in a trade!", ephemeral=True)
+        return
+
+    result = trade.accept(user_id)
+
+    if result is True:
+        await ctx.response.send_message("Trade accepted!", ephemeral=True)
+    elif result == "Failed to load characters":
+        await ctx.response.send_message("Failed to execute trade!", ephemeral=True)
+    else:
+        await ctx.response.send_message("Trade completed successfully!", ephemeral=False)
+
+
+
+# Cancel trade
+# -------------------------------------
+@bot.slash_command(
+    name="trade_cancel",
+    description="Cancel your current trade",
+    guild_ids=[discord_main_guild_id]
+)
+async def trade_cancel(ctx):
+    user_id = str(ctx.author.id)
+
+    trade = Trade()
+    trade = trade.load_by_user(user_id)
+
+    if type(trade) is str:
+        await ctx.response.send_message("You're not in a trade!", ephemeral=True)
+        return
+
+    trade.cancel(user_id)
+    await ctx.response.send_message("Trade cancelled. Items returned to inventories.", ephemeral=True)
 
 
 

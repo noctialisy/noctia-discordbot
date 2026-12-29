@@ -1,3 +1,5 @@
+${config_map}
+
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -15,10 +17,18 @@ spec:
       labels:
         app: noctia-discordbot
     spec:
+      volumes:
+      - name: config
+        configMap:
+          name: main-settings
       containers:
       - name: python
         image: "${k8s.container.image}"
         imagePullPolicy: IfNotPresent
+        volumeMounts:
+        - name: config
+          mountPath: /usr/src/app/settings.json
+          subPath: settings.json
         resources:
           limits:
             cpu: 500m

@@ -2,6 +2,10 @@
     "discord.bot.token": "",
     "discord.test.guild.id": 0,
     "discord.main.guild.id": 0,
+    "discord.role.denied.id": 0,
+    "discord.role.mappings": {
+        "real_id": "virtual_id"
+    },
     
     "k8s.container.image": "",
     "k8s.container.image.secret": "",

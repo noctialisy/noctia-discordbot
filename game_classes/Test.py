@@ -6,8 +6,6 @@
 import os, shutil, pathlib, json, random, discord
 import mariadb, traceback
 from pathlib import Path
-from discord.ext import commands
-from discord.commands import option
 
 
 # Game imports
@@ -16,6 +14,7 @@ from .GameSystem import GameSystem
 from .Character import Character
 from .Enemy import Enemy
 from .Dice import Dice
+from .Trade import Trade
 
 
 class Test:
@@ -226,12 +225,11 @@ class Test:
         print('## Character test pass!')
 
     # Test the enemy class
-    def test_enemy(self, name='Test', race=None, gender=None, role=None, nsfw=None):
+    def test_enemy(self, name='Test', race=None, gender=None, role=None, nsfw=None, level=1):
         print('## Enemy test start ===')
         try:
-            # Create a general enemy
             enemy = Enemy()
-            creation_result = enemy.create(name,race=race,gender=gender,role=role,nsfw=nsfw)
+            creation_result = enemy.create(name, race=race, gender=gender, role=role, nsfw=nsfw, level=level)
 
             if type(creation_result) is str:
                 raise Exception('## Enemy creation failed! ' + str(creation_result))
@@ -248,6 +246,22 @@ class Test:
             return
         
         print('## Enemy test pass!')
+
+    # Test the trade class
+    def test_trade(self):
+        print('## Trade test start ===')
+        try:
+            trade = Trade()
+            # Just check the class exists and has methods
+            assert hasattr(trade, 'create'), "Trade.create method missing"
+            assert hasattr(trade, 'add_gold'), "Trade.add_gold method missing"
+            assert hasattr(trade, 'accept'), "Trade.accept method missing"
+            print('## Trade class methods verified!')
+        except Exception as e:
+            print('## Trade class test failed.')
+            print(e)
+            print(traceback.format_exc())
+            return
 
     # Clean the test
     def clean_test(self):

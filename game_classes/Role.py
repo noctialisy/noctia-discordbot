@@ -332,7 +332,7 @@ class Role(GameSystem):
             print(enemy_action)
 
         else:
-            enemy_action_result = f"*{enemy_action[0][1]["cast"]}!*\n"
+            enemy_action_result = f"*{enemy_action[0][1]['cast']}!*\n"
 
             for ability_result in enemy_action:
                 target_name = ability_result[0][0]
