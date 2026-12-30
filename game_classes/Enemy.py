@@ -95,6 +95,19 @@ class Enemy(Entity):
         elif rolled_stats_sum == 108:
             self.tag = "Epic Legendary"
 
+        # Find ID for the enemy
+        enemy_id = 0
+        db_enemies = self.get_entities('Enemy')
+
+        if db_enemies != []:
+            for db_enemy in db_enemies:
+                if enemy_id != "":
+                    if enemy_id < int(db_enemy['uid']):
+                        enemy_id = int(db_enemy['uid'])
+
+        enemy_id += 1
+        self.set_entity_id(str(enemy_id))
+
         self.description = f"{race} {role} [{self.tag}]"
         self.assign_battle_value(level, rolled_stats_sum)
         self.assign_stat_order()

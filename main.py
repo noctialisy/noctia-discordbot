@@ -1077,21 +1077,8 @@ async def rp_enemy_spawn(ctx, level = None, name = None, race = None, gender = N
         return
 
     # Create a new enemy
-    enemy_id = 0
     enemy = Enemy()
-
-    # Find a new id
-    db_enemies = enemy.get_entities('Enemy')
-
-    if db_enemies != []:
-        for db_enemy in db_enemies:
-            if enemy_id < int(db_enemy['uid']):
-                enemy_id = int(db_enemy['uid'])
-
-    enemy_id += 1
-
     enemy = enemy.create(level, name, race, gender, role, nsfw)
-    enemy.set_entity_id(str(enemy_id))
     enemy.rest()
     embed = discord.Embed(
         title=enemy.name + " " + enemy.surname + " - level [" + str(enemy.char_level) + "]" + " id: [" + str(enemy.entity_id) + "]",
@@ -1118,19 +1105,7 @@ async def rp_enemy_spawn(ctx, level = None, name = None, race = None, gender = N
 @tasks.loop(minutes=720)
 async def auto_spawn_enemy():
     # Create a new enemy
-    enemy_id = 0
     enemy = Enemy()
-
-    # Find a new id
-    db_enemies = enemy.get_entities('Enemy')
-
-    if db_enemies != []:
-        for db_enemy in db_enemies:
-            if enemy_id < int(db_enemy['uid']):
-                enemy_id = int(db_enemy['uid'])
-
-    enemy_id += 1
-
     enemy = enemy.create(level, name, race, gender, role, nsfw)
     enemy.set_entity_id(str(enemy_id))
     enemy.rest()
