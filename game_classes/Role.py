@@ -106,11 +106,11 @@ class Role(GameSystem):
 
         if ability_type == 'heal':
             # Perform Heal
-            calc_results = self.calculate_heal(entity, trg_entities, ability_class, ability_roll, ability_type)
+            calc_results = self.calculate_heal(entity, trg_entities, ability_class, ability_roll)
 
         elif ability_type == 'revive':
             # Perform Revive
-            calc_results = self.calculate_revive(entity, trg_entities, ability_class, ability_roll, ability_type)
+            calc_results = self.calculate_revive(entity, trg_entities, ability_class, ability_roll)
 
         else:
             # Perform Attack
