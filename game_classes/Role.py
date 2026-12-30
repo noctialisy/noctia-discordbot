@@ -161,7 +161,7 @@ class Role(GameSystem):
                     entity_modifier = entity.get_modifier(ability_type)
 
                 else:
-                    entity_modifier = entity.get_modifier(entity.get_role().get_main_stat())
+                    entity_modifier = entity.get_modifier('intelligence')
 
             else:
                 entity_modifier = entity.get_modifier(entity.get_role().get_main_stat())  
