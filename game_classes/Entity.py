@@ -608,6 +608,12 @@ class Entity(GameSystem):
     def get_role(self):
         return self.char_role
     
+    def get_backstory(self):
+        if self.backstory != "":
+            return self.backstory
+        else:
+            return "Is empty in here for now..."
+    
     def get_inventory(self):
         return self.inventory
 

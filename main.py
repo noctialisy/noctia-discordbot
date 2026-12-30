@@ -616,7 +616,7 @@ async def check_character(ctx, entity_id=None, silent=False):
             embed.add_field(name="Exhausted", value="Can't battle and needs rest.", inline=True)
         
         embed.add_field(name="", value="====", inline=False)
-        embed.add_field(name="Backstory", value="Is empty in here for now...", inline=False)
+        embed.add_field(name="Backstory", value=entity.get_backstory(), inline=False)
         embed.set_author(name="RP Char card")
 
         await ctx.response.send_message("Here's your character card!", embed=embed, ephemeral=silent)
