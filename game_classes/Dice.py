@@ -12,6 +12,10 @@ class Dice:
             self.dice_type = str(dice_type)
             self.dice_value = int(self.dice_type.split("d")[1])
 
+        else:
+            self.dice_type = str("d4")
+            self.dice_value = int(self.dice_type.split("d")[1])
+
     def roll(self, quantity=1, mod=0):
         result = []
         step = 0
