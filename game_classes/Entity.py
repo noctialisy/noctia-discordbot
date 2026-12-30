@@ -402,7 +402,7 @@ class Entity(GameSystem):
                 self.set_exp(int(item))
 
             elif key == "gold":
-                self.inventory.items["gold"] += item
+                self.inventory.add_gold(int(item))
 
             elif key == "pouch":
                 if len(self.inventory.items['pouch']) < self.inventory.get_max_slots():
@@ -762,7 +762,7 @@ class Entity(GameSystem):
         
         return True
 
-    def set_exp(self, value: int):
+    def add_exp(self, value: int):
         self.inventory.add_exp(value)
         self.save()
 
