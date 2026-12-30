@@ -39,6 +39,9 @@ bot = discord.Bot(intents=intents)
 
 @bot.event
 async def on_ready():
+    if not auto_spawn_enemy.is_running():
+        auto_spawn_enemy.start()
+
     print('------------------------------------')
     print(f'✅ Bot is active! Logged in as {bot.user.name}')
     # If you are using slash commands, you sync them here
@@ -1109,6 +1112,56 @@ async def rp_enemy_spawn(ctx, level = None, name = None, race = None, gender = N
     await ctx.response.send_message("Here's your new generated enemy!\nUse the enemy_id when using action to target this enemy.", embed=embed, ephemeral=False)
 
 
+# Timed enemy spawn (Every 12h)
+# -------------------------------------
+@tasks.loop(minutes=720)
+async def auto_spawn_enemy():
+    # Create a new enemy
+    enemy_id = 0
+    enemy = Enemy()
+
+    # Find a new id
+    db_enemies = enemy.get_entities('Enemy')
+
+    if db_enemies != []:
+        for db_enemy in db_enemies:
+            if enemy_id < int(db_enemy['uid']):
+                enemy_id = int(db_enemy['uid'])
+
+    enemy_id += 1
+
+    enemy = enemy.create(level, name, race, gender, role, nsfw)
+    enemy.set_entity_id(str(enemy_id))
+    enemy.rest()
+    embed = discord.Embed(
+        title=enemy.name + " " + enemy.surname + " - level [" + str(enemy.char_level) + "]" + " id: [" + str(enemy.entity_id) + "]",
+        description=enemy.description,
+        color=discord.Color.blurple()
+    )
+    embed.add_field(name="Main Stats", value="")
+    embed.add_field(name="HP", value=str(enemy.hp) + "/" + str(enemy.mhp), inline=True)
+    embed.add_field(name="AC", value=str(enemy.ac), inline=True)
+    embed.add_field(name="Strength", value=enemy.stats['strength'], inline=True)
+    embed.add_field(name="Dexterity", value=enemy.stats['dexterity'], inline=True)
+    embed.add_field(name="Constitution", value=enemy.stats['constitution'], inline=True)
+    embed.add_field(name="Intelligence", value=enemy.stats['intelligence'], inline=True)
+    embed.add_field(name="Wisdom", value=enemy.stats['wisdom'], inline=True)
+    embed.add_field(name="Charisma", value=enemy.stats['charisma'], inline=True)
+    embed.add_field(name="Backstory", value="Is empty in here for now...")
+    embed.set_author(name="RP Char card")
+
+    guild = bot.get_guild(discord_main_guild_id)
+    
+    if guild:
+
+        channel = discord.utils.get(guild.text_channels, name="rp-chat")
+
+        if channel:
+            await channel.send("A new enemy appears!", embed=embed)
+
+@auto_spawn_enemy.before_loop
+async def before_auto_spawn_enemy():
+    await bot.wait_until_ready()
 
 # Start a battle
 # -------------------------------------
