@@ -1107,7 +1107,6 @@ async def auto_spawn_enemy():
     # Create a new enemy
     enemy = Enemy()
     enemy = enemy.create()
-    enemy.set_entity_id(str(enemy_id))
     enemy.rest()
     embed = discord.Embed(
         title=enemy.name + " " + enemy.surname + " - level [" + str(enemy.char_level) + "]" + " id: [" + str(enemy.entity_id) + "]",
