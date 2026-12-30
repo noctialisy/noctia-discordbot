@@ -1106,7 +1106,7 @@ async def rp_enemy_spawn(ctx, level = None, name = None, race = None, gender = N
 async def auto_spawn_enemy():
     # Create a new enemy
     enemy = Enemy()
-    enemy = enemy.create(level, name, race, gender, role, nsfw)
+    enemy = enemy.create()
     enemy.set_entity_id(str(enemy_id))
     enemy.rest()
     embed = discord.Embed(
