@@ -106,11 +106,11 @@ class Role(GameSystem):
 
         if ability_type == 'heal':
             # Perform Heal
-            calc_results = self.calculate_heal(entity, trg_entities, ability_class, ability_roll)
+            calc_results = self.calculate_heal(entity, trg_entities, ability_class, ability_roll, ability_type)
 
         elif ability_type == 'revive':
             # Perform Revive
-            calc_results = self.calculate_revive(entity, trg_entities, ability_class, ability_roll)
+            calc_results = self.calculate_revive(entity, trg_entities, ability_class, ability_roll, ability_type)
 
         else:
             # Perform Attack
@@ -158,7 +158,7 @@ class Role(GameSystem):
 
             elif ability_class == 'spellcasting':
                 if ability_type in entity.get_stats().keys():
-                    entity_modifier = entity.get_modifier(entity.get_stats()[ability_type])
+                    entity_modifier = entity.get_modifier(ability_type)
 
                 else:
                     entity_modifier = entity.get_modifier(entity.get_role().get_main_stat())
