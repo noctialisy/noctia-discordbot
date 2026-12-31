@@ -269,6 +269,9 @@ class Role(GameSystem):
                 elif ability_class == 'ranged' or ability_class == 'finesse':
                     entity_modifier = entity.get_modifier('dexterity')
 
+                elif ability_class == 'spellcasting':
+                    entity_modifier = entity.get_modifier('intelligence')
+
                 else:
                     entity_modifier = entity.get_modifier(entity.get_role().get_main_stat())
 
