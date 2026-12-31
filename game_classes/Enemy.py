@@ -75,14 +75,24 @@ class Enemy(Entity):
         self.set_nsfw(nsfw)
         self.set_role(role)
 
-        if self.gender == "Female":
-            self.pronoun_self = "her"
-            self.name = fake.first_name_female()
-            self.surname = fake.last_name_female()
+        if self.race in ["Phoenix", "Bat", "Slime", "Basilisk", "Demon", "Harpy", "Imp", "Minotaur", "Gnoll"]:
+            self.name = self.race
+            self.surname = ""
+            
+            if self.gender == "Female":
+                self.pronoun_self = "her"
+            else:
+                self.pronoun_self = "his"
+
         else:
-            self.pronoun_self = "his"
-            self.name = fake.first_name_male()
-            self.surname = fake.last_name_male()
+            if self.gender == "Female":
+                self.pronoun_self = "her"
+                self.name = fake.first_name_female()
+                self.surname = fake.last_name_female()
+            else:
+                self.pronoun_self = "his"
+                self.name = fake.first_name_male()
+                self.surname = fake.last_name_male()
             
 
         rolled_stats = self.roll_stats('stats')
