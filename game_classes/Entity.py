@@ -460,7 +460,9 @@ class Entity(GameSystem):
         
         # Perform enemy logic
         if self.ent_type == 'Enemy' and ability_name is None:
-            ability_name = self.perform_enemy_battle_logic()
+            logic_result = self.perform_enemy_battle_logic()
+            ability_name = logic_result[0]
+            targets = logic_result[1]
 
         # Ask the role class to do ability check and dmg calcs
         return self.char_role.use_ability(self, ability_name, targets)

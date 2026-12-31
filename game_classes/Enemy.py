@@ -75,10 +75,10 @@ class Enemy(Entity):
         self.set_nsfw(nsfw)
         self.set_role(role)
 
-        if self.race in ["Phoenix", "Bat", "Slime", "Basilisk", "Demon", "Harpy", "Imp", "Minotaur", "Gnoll"]:
+        if self.race in ["Phoenix", "Bat", "Slime", "Basilisk", "Demon", "Harpy", "Imp", "Minotaur", "Gnoll", "Succubus"]:
             self.name = self.race
             self.surname = ""
-            
+
             if self.gender == "Female":
                 self.pronoun_self = "her"
             else:
@@ -87,12 +87,16 @@ class Enemy(Entity):
         else:
             if self.gender == "Female":
                 self.pronoun_self = "her"
-                self.name = fake.first_name_female()
-                self.surname = fake.last_name_female()
+
+                if self.name == "Amelia":
+                    self.name = fake.first_name_female()
+                    self.surname = fake.last_name_female()
             else:
                 self.pronoun_self = "his"
-                self.name = fake.first_name_male()
-                self.surname = fake.last_name_male()
+                
+                if self.name == "Amelia":
+                    self.name = fake.first_name_male()
+                    self.surname = fake.last_name_male()
             
 
         rolled_stats = self.roll_stats('stats')
@@ -169,11 +173,16 @@ class Enemy(Entity):
     
     # Takes care of the battle logic for the enemy and returns the selected ability
     def use_ability(self, ability_name = None, targets=[]):
-        ability_name = self.perform_enemy_battle_logic()
+        logic_result = self.perform_enemy_battle_logic()
+        ability_name = logic_result[0]
+        targets = logic_result[1]
+
         return super().use_ability(ability_name, targets)
     
     def perform_enemy_battle_logic(self):
+        ability_name = "Pat"
         abilities = []
+        targets = []
 
         for ability in self.get_abilities():
             if ability['name'] == 'Defend':
@@ -182,20 +191,34 @@ class Enemy(Entity):
                 continue
             if ability['name'] == 'Revive':
                 continue
-            if ability['name'] == 'Heal':
+            if ability['name'] == 'Cure':
                 continue
 
             abilities.append(ability)
 
         # Check on HP and heal
         if self.hp <= round(self.mhp * 0.25):
-            ability_name = 'Pat'
+            random_heal = random.randint(1, 100)
+
+            if random_heal <= 7:
+                ability_name = 'Pat'
 
         random_index = random.randint(0, len(abilities) - 1)
         ability = abilities[random_index]
         ability_name = ability['name']
 
-        return ability_name
+        # Select target
+        if ability_name in ["Pat", "Cure", "Cura", "Curaga"]:
+            targets = []
+        else:
+            possible_targets = self.combat_claims
+
+            random_index = random.randint(0, len(possible_targets) - 1)
+            targets = [self.combat_claims[random_index]]
+
+        result = [ability_name, targets]
+
+        return result
     
     def assign_battle_value(self, level, total_stats):
         if level is None:
