@@ -210,11 +210,14 @@ class Enemy(Entity):
         # Select target
         if ability_name in ["Pat", "Cure", "Cura", "Curaga"]:
             targets = []
-        else:
-            possible_targets = super().combat_claims
 
+        else:
+            entity = Entity()
+            
+            possible_targets = self.combat_state["combat_claims"]
             random_index = random.randint(0, len(possible_targets) - 1)
-            targets = [super().combat_claims[random_index]]
+            possible_target = entity.load(possible_targets[random_index])
+            targets = [possible_target]
 
         result = [ability_name, targets]
 
