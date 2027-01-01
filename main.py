@@ -40,8 +40,8 @@ bot = discord.Bot(intents=intents)
 
 @bot.event
 async def on_ready():
-    if not auto_spawn_enemy.is_running():
-        auto_spawn_enemy.start()
+    #if not auto_spawn_enemy.is_running():
+    #    auto_spawn_enemy.start()
 
     print('------------------------------------')
     print(f'✅ Bot is active! Logged in as {bot.user.name}')
@@ -70,26 +70,27 @@ async def on_member_update(before: discord.Member, after: discord.Member):
 
     try:
         # Get the role mappings
-        role_mappings_real = list(settings["discord.role.mappings"].keys())
-        role_mappings_virtual = list(settings["discord.role.mappings"].values())
+        role_mappings = settings["discord.role.mappings"]
+        role_mappings_real = list(role_mappings.keys())
+        role_mappings_virtual = list(role_mappings.values())
 
-        # Find newly added roles by comparing 'after' against 'before'
+        # Find newly added roles
         added_roles = set(after.roles) - set(before.roles)
 
-        # Find newly added roles by comparing 'after' against 'before'
+        # Find newly removed roles
         removed_roles = set(before.roles) - set(after.roles)
 
         # Process added roles
         for role in added_roles:
-            if role.id in role_mappings_real:
-                bonus_role = after.guild.get_role(int(role_mappings_virtual[role.id]))
-                after.add_roles(bonus_role)
+            if str(role.id) in role_mappings_real:
+                bonus_role = after.guild.get_role(int(role_mappings[str(role.id)]))
+                await after.add_roles(bonus_role)
 
         # Process removed roles
         for role in removed_roles:
-            if role.id in role_mappings_real:
-                bonus_role = after.guild.get_role(int(role_mappings_virtual[role.id]))
-                after.remove_roles(bonus_role)
+            if str(role.id) in role_mappings_real:
+                bonus_role = after.guild.get_role(int(role_mappings[str(role.id)]))
+                await after.remove_roles(bonus_role)
 
     except Exception as e:
         print(f"There was an error during the processing of new user roles: {e}")
