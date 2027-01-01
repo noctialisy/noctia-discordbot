@@ -40,8 +40,8 @@ bot = discord.Bot(intents=intents)
 
 @bot.event
 async def on_ready():
-    #if not auto_spawn_enemy.is_running():
-    #    auto_spawn_enemy.start()
+    if not auto_spawn_enemy.is_running():
+        auto_spawn_enemy.start()
 
     print('------------------------------------')
     print(f'✅ Bot is active! Logged in as {bot.user.name}')
