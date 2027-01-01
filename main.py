@@ -86,7 +86,7 @@ async def on_member_update(before: discord.Member, after: discord.Member):
                 after.add_roles(bonus_role)
 
         # Process removed roles
-        for role in remove_roles:
+        for role in removed_roles:
             if role.id in role_mappings_real:
                 bonus_role = after.guild.get_role(int(role_mappings_virtual[role.id]))
                 after.remove_roles(bonus_role)
